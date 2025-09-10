@@ -3,9 +3,9 @@
 
 
 HTTP                                                         N. Williams
-Internet-Draft                                            29 August 2025
+Internet-Draft                                         10 September 2025
 Intended status: Standards Track                                        
-Expires: 2 March 2026
+Expires: 14 March 2026
 
 
                    HTTP Bearer Auth Method Extensions
@@ -53,9 +53,9 @@ Status of This Memo
 
 
 
-Williams                  Expires 2 March 2026                  [Page 1]
+Williams                  Expires 14 March 2026                 [Page 1]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
    Internet-Drafts are draft documents valid for a maximum of six months
@@ -63,7 +63,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 2 March 2026.
+   This Internet-Draft will expire on 14 March 2026.
 
 Copyright Notice
 
@@ -90,28 +90,28 @@ Table of Contents
      2.3.  User-Agent Use  . . . . . . . . . . . . . . . . . . . . .   8
      2.4.  Client Application Use  . . . . . . . . . . . . . . . . .   8
      2.5.  Mapping realm to issuer . . . . . . . . . . . . . . . . .   8
-     2.6.  Token Caching . . . . . . . . . . . . . . . . . . . . . .   8
+     2.6.  Token Caching . . . . . . . . . . . . . . . . . . . . . .   9
    3.  Extended Redirect Flow  . . . . . . . . . . . . . . . . . . .   9
-   4.  Negotiation of 401 vs Redirect Flows  . . . . . . . . . . . .   9
+   4.  Negotiation of 401 vs Redirect Flows  . . . . . . . . . . . .  10
    5.  Local Policy  . . . . . . . . . . . . . . . . . . . . . . . .  10
    6.  New fields  . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   7.  New auth-params . . . . . . . . . . . . . . . . . . . . . . .  10
+   7.  New auth-params . . . . . . . . . . . . . . . . . . . . . . .  11
    8.  Wider Applicability: Negotiate Auth w/o GSS or Kerberos
            Implementations!  . . . . . . . . . . . . . . . . . . . .  11
-   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  11
-     9.1.  HTTP Field Registrations  . . . . . . . . . . . . . . . .  11
-   10. Security Considerations . . . . . . . . . . . . . . . . . . .  12
+   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  12
+     9.1.  HTTP Field Registrations  . . . . . . . . . . . . . . . .  12
+   10. Security Considerations . . . . . . . . . . . . . . . . . . .  13
    11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  13
      11.1.  Normative References . . . . . . . . . . . . . . . . . .  13
-     11.2.  Informative References . . . . . . . . . . . . . . . . .  13
+     11.2.  Informative References . . . . . . . . . . . . . . . . .  14
    Appendix A.  Acknowledgements . . . . . . . . . . . . . . . . . .  14
    Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  14
 
 
 
-Williams                  Expires 2 March 2026                  [Page 2]
+Williams                  Expires 14 March 2026                 [Page 2]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 1.  Introduction
@@ -165,9 +165,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
 
 
-Williams                  Expires 2 March 2026                  [Page 3]
+Williams                  Expires 14 March 2026                 [Page 3]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 1.2.  Notational Conventions
@@ -221,9 +221,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
 
 
-Williams                  Expires 2 March 2026                  [Page 4]
+Williams                  Expires 14 March 2026                 [Page 4]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
    The server_token auth-param allows the server to pass a cryptographic
@@ -277,9 +277,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
 
 
-Williams                  Expires 2 March 2026                  [Page 5]
+Williams                  Expires 14 March 2026                 [Page 5]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
    Here the user-agent or client MAY use a new field, Token-Request-
@@ -333,9 +333,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
 
 
-Williams                  Expires 2 March 2026                  [Page 6]
+Williams                  Expires 14 March 2026                 [Page 6]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
    Thus after any authentication exchanges, a successful response from
@@ -389,16 +389,24 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
 
 
-Williams                  Expires 2 March 2026                  [Page 7]
+Williams                  Expires 14 March 2026                 [Page 7]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
    When the client includes a Token-Request-Pref field in its request,
    the server that supports extended 401 flows SHOULD use the client's
-   preference.  Otherwise the server should use local configuration,
-   possibly including user-agent fingerprinting (such as by user-agent
-   substring matching), to pick a response type.
+   preference.
+
+   Otherwise the server should use local configuration, possibly
+   including user-agent fingerprinting (such as by user-agent substring
+   matching), to pick a response type.  When the user-agent is
+   interactive the server can return a 401 with a body with a script
+   that will load a page that will trigger an OIDC redirect flow,
+   possibly after a few seconds, or with a link that the user can click
+   on.  Or the server can expose a way for the user to choose the flow
+   to use, though this presumably will not usually be done except for
+   debugging or demonstration purposes.
 
 2.3.  User-Agent Use
 
@@ -431,6 +439,17 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    configured to map the realm auth-param to an issuer, and engage in
    the extended 401 flow anyways.
 
+
+
+
+
+
+
+Williams                  Expires 14 March 2026                 [Page 8]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
 2.6.  Token Caching
 
    Where a user-agent or client application implements this extended
@@ -441,14 +460,6 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    following directives:
 
    *  no-cache, unqualified
-
-
-
-
-Williams                  Expires 2 March 2026                  [Page 8]
-
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
-
 
    *  max-age set to the number of seconds after which the token should
       not be used due to impending expiration
@@ -485,6 +496,16 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    act as though the response was a 401 response engaging in an extended
    OAuth 401 flow.
 
+
+
+
+
+
+Williams                  Expires 14 March 2026                 [Page 9]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
 4.  Negotiation of 401 vs Redirect Flows
 
    A server may only support redirect flows, only 401 flows, or it may
@@ -498,13 +519,6 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
    When this field is absent the server must choose a response type
    using configuration and user-agent fingerprinting.
-
-
-
-Williams                  Expires 2 March 2026                  [Page 9]
-
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
-
 
 5.  Local Policy
 
@@ -539,6 +553,15 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    *  Token-Request-Token is a structured field of kind Item with a
       token as its value
 
+
+
+
+
+Williams                  Expires 14 March 2026                [Page 10]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
    *  Token-Request-Auth-Params is a structured field of kind List with
       the 401 response's auth-params from the WWW-Authenticate: Bearer
       field
@@ -553,14 +576,6 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    *  server_token_type
 
    *  server_token
-
-
-
-
-Williams                  Expires 2 March 2026                 [Page 10]
-
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
-
 
    *  state
 
@@ -592,6 +607,17 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
    implemented today without further specification, though adding an
    issuer auth-param would help.
 
+
+
+
+
+
+
+Williams                  Expires 14 March 2026                [Page 11]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
 9.  IANA Considerations
 
    As there is no registry of HTTP auth method auth-params, we do not
@@ -610,13 +636,6 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
       Structured Type: Item
 
       Reference: this document
-
-
-
-Williams                  Expires 2 March 2026                 [Page 11]
-
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
-
 
    *  Field Name: Token-Request
 
@@ -648,31 +667,27 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
 
       Structured Type: Item
 
+
+
+Williams                  Expires 14 March 2026                [Page 12]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
       Reference: this document
 
 10.  Security Considerations
 
    Existing user-agents that support redirect flows usually trust all
    redirects.  As a result we make local policy OPTIONAL for use in the
-   automatic the extended Bearer 401 flow.
+   automatic the extended Bearer 401 flow.  The specification of an
+   "abstract schema" for local policy is an improvement.
 
    User-agents such as browsers MUST NOT allow scripts embedded or
    injected into web pages to access to the STS responses from extended
-   Bearer 401 flow.
-
-
-
-
-
-
-
-
-
-
-Williams                  Expires 2 March 2026                 [Page 12]
-
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
-
+   Bearer 401 flow.  This is already the case, thus this requirement is
+   not a new requirement and does not impose on other working groups or
+   standards development organizations.
 
    Apart from the above this document does not add new security
    considerations beyond those of OAuth and OIDC, but it does remove the
@@ -708,6 +723,13 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/info/rfc6749>.
 
+
+
+Williams                  Expires 14 March 2026                [Page 13]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
    [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
               Requirement Levels", BCP 14, RFC 2119,
               DOI 10.17487/RFC2119, March 1997,
@@ -718,17 +740,6 @@ Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
               May 2017, <https://www.rfc-editor.org/info/rfc8174>.
 
 11.2.  Informative References
-
-
-
-
-
-
-
-Williams                  Expires 2 March 2026                 [Page 13]
-
-Internet-Draft     HTTP Bearer Auth Method Extensions        August 2025
-
 
    [GSSAPI]   Linn, J., "Generic Security Service Application Program
               Interface Version 2, Update 1", RFC 2743,
@@ -766,6 +777,15 @@ Appendix A.  Acknowledgements
 
 Author's Address
 
+
+
+
+
+Williams                  Expires 14 March 2026                [Page 14]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
    Nico Williams
    Austin
    United States
@@ -781,4 +801,40 @@ Author's Address
 
 
 
-Williams                  Expires 2 March 2026                 [Page 14]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Williams                  Expires 14 March 2026                [Page 15]
