@@ -514,11 +514,14 @@ This document registers several new HTTP fields listed below.
 
 Existing user-agents that support redirect flows usually trust all
 redirects.  As a result we make local policy OPTIONAL for use in the
-automatic the extended Bearer `401` flow.
+automatic the extended Bearer `401` flow.  The specification of an
+"abstract schema" for local policy is an improvement.
 
 User-agents such as browsers MUST NOT allow scripts embedded or injected
 into web pages to access to the STS responses from extended Bearer `401`
-flow.
+flow.  This is already the case, thus this requirement is not a new
+requirement and does not impose on other working groups or standards
+development organizations.
 
 Apart from the above this document does not add new security
 considerations beyond those of OAuth and OIDC, but it does remove the
