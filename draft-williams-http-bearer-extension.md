@@ -291,9 +291,16 @@ token (with different scopes), it can respond with a `3xx` redirect or a
 
 When the client includes a `Token-Request-Pref` field in its request,
 the server that supports extended `401` flows SHOULD use the client's
-preference.  Otherwise the server should use local configuration,
-possibly including user-agent fingerprinting (such as by user-agent
-substring matching), to pick a response type.
+preference.
+
+Otherwise the server should use local configuration, possibly including
+user-agent fingerprinting (such as by user-agent substring matching), to
+pick a response type.  When the user-agent is interactive the server can
+return a `401` with a body with a script that will load a page that will
+trigger an OIDC redirect flow, possibly after a few seconds, or with a
+link that the user can click on.  Or the server can expose a way for the
+user to choose the flow to use, though this presumably will not usually
+be done except for debugging or demonstration purposes.
 
 ## User-Agent Use
 
