@@ -7,15 +7,15 @@
 <title>HTTP Bearer Auth Method Extensions</title>
 <meta content="Nico Williams" name="author">
 <meta content="
-       This document specifies an improved HTTP 401 flow for Bearer
+       This document specifies an improved HTTP 401 and 407 flow for Bearer
 authentication where user-agents (or client applications) can
 automatically fetch requested tokens from a Security Token Service
 (STS).  A fallback to an OpenID Connect (OIDC) redirect flow is
 included. 
-       This improved 401 Bearer flow, when used, elides the need for Proof Key
-for Code Exchange (PKCE) and does not impose on application Universal
-Resource Identifier (URI) query parameter design.  As well this
-extension allows for user-agent caching of tokens. 
+       This improved 401/407 Bearer flow, when used, elides the need for Proof
+Key for Code Exchange (PKCE) and does not impose on application
+Universal Resource Identifier (URI) query parameter design.  As well
+this extension allows for user-agent caching of tokens. 
     " name="description">
 <meta content="xml2rfc 3.12.2" name="generator">
 <meta content="HTTP, Bearer, Authentication, OAuth" name="keyword">
@@ -1184,7 +1184,7 @@ li > p:last-of-type {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Williams</td>
-<td class="center">Expires 14 March 2026</td>
+<td class="center">Expires 16 March 2026</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1197,12 +1197,12 @@ li > p:last-of-type {
 <dd class="internet-draft">draft-williams-http-bearer-extension.md</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2025-09-10" class="published">10 September 2025</time>
+<time datetime="2025-09-12" class="published">12 September 2025</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2026-03-14">14 March 2026</time></dd>
+<dd class="expires"><time datetime="2026-03-16">16 March 2026</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1214,15 +1214,15 @@ li > p:last-of-type {
 <h1 id="title">HTTP Bearer Auth Method Extensions</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document specifies an improved HTTP 401 flow for Bearer
+<p id="section-abstract-1">This document specifies an improved HTTP 401 and 407 flow for Bearer
 authentication where user-agents (or client applications) can
 automatically fetch requested tokens from a Security Token Service
 (STS).  A fallback to an OpenID Connect (OIDC) redirect flow is
 included.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
-<p id="section-abstract-2">This improved 401 Bearer flow, when used, elides the need for Proof Key
-for Code Exchange (PKCE) and does not impose on application Universal
-Resource Identifier (URI) query parameter design.  As well this
-extension allows for user-agent caching of tokens.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">This improved 401/407 Bearer flow, when used, elides the need for Proof
+Key for Code Exchange (PKCE) and does not impose on application
+Universal Resource Identifier (URI) query parameter design.  As well
+this extension allows for user-agent caching of tokens.<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-about-this-document">
@@ -1257,7 +1257,7 @@ extension allows for user-agent caching of tokens.<a href="#section-abstract-2" 
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 14 March 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 16 March 2026.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1287,13 +1287,27 @@ extension allows for user-agent caching of tokens.<a href="#section-abstract-2" 
         </h2>
 <nav class="toc"><ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
-            <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="xref">1</a>.  <a href="#name-introduction" class="xref">Introduction</a></p>
+            <p id="section-toc.1-1.1.1"><a href="#section-1" class="xref">1</a>.  <a href="#name-introduction" class="xref">Introduction</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
-                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="xref">1.1</a>.  <a href="#name-motivation" class="xref">Motivation</a></p>
+                <p id="section-toc.1-1.1.2.1.1"><a href="#section-1.1" class="xref">1.1</a>.  <a href="#name-motivation" class="xref">Motivation</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.1">
+                    <p id="section-toc.1-1.1.2.1.2.1.1" class="keepWithNext"><a href="#section-1.1.1" class="xref">1.1.1</a>.  <a href="#name-automation-of-bearer" class="xref">Automation of <code>Bearer</code></a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.2">
+                    <p id="section-toc.1-1.1.2.1.2.2.1" class="keepWithNext"><a href="#section-1.1.2" class="xref">1.1.2</a>.  <a href="#name-making-oauth-oidc-and-saml-" class="xref">Making OAuth, OIDC, and SAML not Camp on URI Design</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.3">
+                    <p id="section-toc.1-1.1.2.1.2.3.1" class="keepWithNext"><a href="#section-1.1.3" class="xref">1.1.3</a>.  <a href="#name-reducing-load-on-token-issu" class="xref">Reducing Load on Token Issuers by Facilitating Token Caching</a></p>
+</li>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1.2.4">
+                    <p id="section-toc.1-1.1.2.1.2.4.1"><a href="#section-1.1.4" class="xref">1.1.4</a>.  <a href="#name-enabling-the-use-of-bearer-" class="xref">Enabling the Use of <code>Bearer</code> for Proxy Auth</a></p>
+</li>
+                </ul>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.2">
-                <p id="section-toc.1-1.1.2.2.1" class="keepWithNext"><a href="#section-1.2" class="xref">1.2</a>.  <a href="#name-notational-conventions" class="xref">Notational Conventions</a></p>
+                <p id="section-toc.1-1.1.2.2.1"><a href="#section-1.2" class="xref">1.2</a>.  <a href="#name-notational-conventions" class="xref">Notational Conventions</a></p>
 </li>
             </ul>
 </li>
@@ -1379,41 +1393,97 @@ extension allows for user-agent caching of tokens.<a href="#section-abstract-2" 
 including Bearer <span>[<a href="#BEARER" class="xref">BEARER</a>]</span> that uses OAuth 2.0 <span>[<a href="#OAUTH2" class="xref">OAUTH2</a>]</span>, which is the
 subject of this document.  Some HTTP authentication methods, like
 Negotiate <span>[<a href="#NEGOTIATE" class="xref">NEGOTIATE</a>]</span>, allow the user-agent to automatically respond
-to a 401 status response when possible by creating a token locally using
-the GSS-API <span>[<a href="#GSSAPI" class="xref">GSSAPI</a>]</span>, typically using Kerberos <span>[<a href="#KERBEROS" class="xref">KERBEROS</a>]</span>.  However,
-the Bearer method requires that the client application respond to the
-401 authentication request rather than the HTTP user-agent, and it
-provides little metadata that the client application can use to figure
-out how to obtain a Bearer token.  Today an OAuth application just has
-to know how to obtain the Bearer token, and has to be configured
-appropriately, and this greatly limits the applicability of the 401
-flow.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Here we specify extension auth-params to the 401 WWW-Authenticate:
+to a <code>401</code> or <code>407</code> status response when possible by creating a token
+locally using the GSS-API <span>[<a href="#GSSAPI" class="xref">GSSAPI</a>]</span>, typically using Kerberos
+<span>[<a href="#KERBEROS" class="xref">KERBEROS</a>]</span>.  However, the Bearer method effectively requires that the
+client application respond to the <code>401</code>/<code>407</code> authentication request
+rather than the HTTP user-agent, and it provides little metadata that
+either can use to figure out how to obtain a Bearer token.  Today an
+OAuth application just has to know how to obtain the Bearer token, and
+has to be configured appropriately, and this greatly limits the
+applicability of the <code>401</code>/<code>407</code> flows.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Note that we will mostly refer to <code>401</code> flows here, but everything that
+applies to <code>401</code> flows also applies to <code>407</code> flows.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Here we specify extension auth-params to the <code>401</code> WWW-Authenticate:
 Bearer HTTP response so that either the client application or the
 user-agent can figure out how to obtain the requested token after
-applying local policy.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">As well we provide a way to improve the OIDC redirect flow to make use
+applying local policy.<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">As well we provide a way to improve the OIDC redirect flow to make use
 of this extension where possible, and this provides a migration path to
 a world where URI q-param camping and PKCE <span>[<a href="#PKCE" class="xref">PKCE</a>]</span> and code-to-token
-conversions are no-longer needed just to use OAuth 2.x.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">The extended Bearer <code>401</code> flow presented here is a glorified redirect
-that avoids the need for camping on the application's URI q-params.<a href="#section-1-4" class="pilcrow">¶</a></p>
+conversions are no-longer needed just to use OAuth 2.x.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">The extended Bearer <code>401</code> flow presented here is a glorified redirect
+that avoids the need for camping on the application's URI q-params.<a href="#section-1-5" class="pilcrow">¶</a></p>
 <div id="motivation">
 <section id="section-1.1">
         <h3 id="name-motivation">
 <a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-motivation" class="section-name selfRef">Motivation</a>
         </h3>
-<p id="section-1.1-1">Some user-agents, such as for example (at the time of this writing)
+<div id="automation-of-bearer">
+<section id="section-1.1.1">
+          <h4 id="name-automation-of-bearer">
+<a href="#section-1.1.1" class="section-number selfRef">1.1.1. </a><a href="#name-automation-of-bearer" class="section-name selfRef">Automation of <code>Bearer</code></a>
+          </h4>
+<p id="section-1.1.1-1">In general it would be better for user-agents to know how to execute
+HTTP auth methods, and generally they do, except for <code>Bearer</code>, where
+they often only know when the application has provided the user-agent
+with a token ahead of it being needed.<a href="#section-1.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.1-2">Some user-agents, such as for example (at the time of this writing)
 <code>curl</code>, do not support redirect flows quite well enough.  This causes
 users to work around these limitations by, for example, scripting around
-these user-agents' limitations.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1-2">In order to make such user-agents automatically fetch tokens we want
+these user-agents' limitations.<a href="#section-1.1.1-2" class="pilcrow">¶</a></p>
+<p id="section-1.1.1-3">In order to make such user-agents automatically fetch tokens we want
 improve the <code>401</code> Bearer flow so that the user-agent can learn where and
 how to acquire a token.  This necessitates <span class="bcp14">OPTIONAL</span> local policy, but
 only because some such user-agents do not enable redirect following by
-default, whereas browser-type user-agents chase redirects by default.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
-<p id="section-1.1-3">Besides automatic Bearer token fetching in tools such as <code>curl</code> there is
-also the desire to not impose on application URI design.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+default, whereas browser-type user-agents chase redirects by default.<a href="#section-1.1.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="making-oauth-oidc-and-saml-not-camp-on-uri-design">
+<section id="section-1.1.2">
+          <h4 id="name-making-oauth-oidc-and-saml-">
+<a href="#section-1.1.2" class="section-number selfRef">1.1.2. </a><a href="#name-making-oauth-oidc-and-saml-" class="section-name selfRef">Making OAuth, OIDC, and SAML not Camp on URI Design</a>
+          </h4>
+<p id="section-1.1.2-1">Besides automatic Bearer token fetching in tools such as <code>curl</code> there is
+also the desire to not impose on application URI design.<a href="#section-1.1.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="reducing-load-on-token-issuers-by-facilitating-token-caching">
+<section id="section-1.1.3">
+          <h4 id="name-reducing-load-on-token-issu">
+<a href="#section-1.1.3" class="section-number selfRef">1.1.3. </a><a href="#name-reducing-load-on-token-issu" class="section-name selfRef">Reducing Load on Token Issuers by Facilitating Token Caching</a>
+          </h4>
+<p id="section-1.1.3-1">By making auth requests a first-class operation (by using <code>401</code> where
+possible instead of a redirect) and the user-agent responsible for
+executing auth request we make it possible for the user-agent to cache
+tokens during their remaining lifetime.  This allows for a significant
+reduction in issuer load in some cases.<a href="#section-1.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.3-2">The token cache can be in-memory or stored in local storage (e.g., a
+local filesystem) for sharing among the user's non-browser applications,
+further reducing issuer load.<a href="#section-1.1.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="enabling-the-use-of-bearer-for-proxy-auth">
+<section id="section-1.1.4">
+          <h4 id="name-enabling-the-use-of-bearer-">
+<a href="#section-1.1.4" class="section-number selfRef">1.1.4. </a><a href="#name-enabling-the-use-of-bearer-" class="section-name selfRef">Enabling the Use of <code>Bearer</code> for Proxy Auth</a>
+          </h4>
+<p id="section-1.1.4-1">Currently <code>Bearer</code> cannot be used for proxy auth (<code>407</code>) in browsers as
+browsers do not know how to fetch the required token.<a href="#section-1.1.4-1" class="pilcrow">¶</a></p>
+<p id="section-1.1.4-2">For many users this means being stuck with the New Technology LAN
+Manager (NTLM) mechanism via <code>Negotiate</code> <span>[<a href="#NEGOTIATE" class="xref">NEGOTIATE</a>]</span>, or Kerberos
+<span>[<a href="#KERBEROS" class="xref">KERBEROS</a>]</span> via <code>Negotiate</code>, or SCRAM <span>[<a href="#SCRAM" class="xref">SCRAM</a>]</span>.  But NTLM is weak and
+dangerous, Kerberos is often seen as legacy that one should be able to
+avoid, and SCRAM requires passwords and thus is not a single-sign-on
+solution.<a href="#section-1.1.4-2" class="pilcrow">¶</a></p>
+<p id="section-1.1.4-3">Maintaining infrastructure for many auth methods is a burden on
+operators.  Operators would like to reduce that burden.  And many
+operators want to be able to use OAuth as the primary or only auth
+method.  But there is a long tail of work to do to make OAuth a
+replacement for Kerberos.  Proxy auth is part of that long tail, thus by
+eliminating that part of the long tail we make the tail shorter.<a href="#section-1.1.4-3" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="notational-conventions">
@@ -1858,10 +1928,9 @@ certification authority credential to mint user certificates for use
 with PKINIT <span>[<a href="#PKINIT" class="xref">PKINIT</a>]</span> to impersonate users to a Kerberos KDC.  Thus
 such a service would not need intimate access to the KDC's key database,
 and can be interoperate with any KDC implementation that supports
-PKINIT.<a href="#section-8-3" class="pilcrow">¶</a></p>
-<p id="section-8-4">Such an extended Negotiate <code>401</code> flow is so trivial that it can be
-implemented today without further specification, though adding an
-<code>issuer</code> auth-param would help.<a href="#section-8-4" class="pilcrow">¶</a></p>
+PKINIT.  In all cases such a service would be as security-sensitive as a
+KDC, and would best be seen as part of the KDC, and for discovery
+purposes should probably be co-located with the KDC.<a href="#section-8-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -2016,8 +2085,12 @@ user-agents and/or clients still need to implement PKCE <span>[<a href="#PKCE" c
 <span class="refAuthor">Sakimura, N., Ed.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Agarwal</span>, <span class="refTitle">"Proof Key for Code Exchange by OAuth Public Clients"</span>, <span class="seriesInfo">RFC 7636</span>, <span class="seriesInfo">DOI 10.17487/RFC7636</span>, <time datetime="2015-09" class="refDate">September 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7636">https://www.rfc-editor.org/info/rfc7636</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="PKINIT">[PKINIT]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Zhu, L.</span> and <span class="refAuthor">B. Tung</span>, <span class="refTitle">"Public Key Cryptography for Initial Authentication in Kerberos (PKINIT)"</span>, <span class="seriesInfo">RFC 4556</span>, <span class="seriesInfo">DOI 10.17487/RFC4556</span>, <time datetime="2006-06" class="refDate">June 2006</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc4556">https://www.rfc-editor.org/info/rfc4556</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="SCRAM">[SCRAM]</dt>
+      <dd>
+<span class="refAuthor">Melnikov, A.</span>, <span class="refTitle">"Salted Challenge Response HTTP Authentication Mechanism"</span>, <span class="seriesInfo">RFC 7804</span>, <span class="seriesInfo">DOI 10.17487/RFC7804</span>, <time datetime="2016-03" class="refDate">March 2016</time>, <span>&lt;<a href="https://www.rfc-editor.org/info/rfc7804">https://www.rfc-editor.org/info/rfc7804</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>

@@ -36,16 +36,16 @@
     <abstract>
 
 
-<t>This document specifies an improved HTTP 401 flow for Bearer
+<t>This document specifies an improved HTTP 401 and 407 flow for Bearer
 authentication where user-agents (or client applications) can
 automatically fetch requested tokens from a Security Token Service
 (STS).  A fallback to an OpenID Connect (OIDC) redirect flow is
 included.</t>
 
-<t>This improved 401 Bearer flow, when used, elides the need for Proof Key
-for Code Exchange (PKCE) and does not impose on application Universal
-Resource Identifier (URI) query parameter design.  As well this
-extension allows for user-agent caching of tokens.</t>
+<t>This improved 401/407 Bearer flow, when used, elides the need for Proof
+Key for Code Exchange (PKCE) and does not impose on application
+Universal Resource Identifier (URI) query parameter design.  As well
+this extension allows for user-agent caching of tokens.</t>
 
 
 
@@ -76,17 +76,20 @@ extension allows for user-agent caching of tokens.</t>
 including Bearer <xref target="BEARER"/> that uses OAuth 2.0 <xref target="OAUTH2"/>, which is the
 subject of this document.  Some HTTP authentication methods, like
 Negotiate <xref target="NEGOTIATE"/>, allow the user-agent to automatically respond
-to a 401 status response when possible by creating a token locally using
-the GSS-API <xref target="GSSAPI"/>, typically using Kerberos <xref target="KERBEROS"/>.  However,
-the Bearer method requires that the client application respond to the
-401 authentication request rather than the HTTP user-agent, and it
-provides little metadata that the client application can use to figure
-out how to obtain a Bearer token.  Today an OAuth application just has
-to know how to obtain the Bearer token, and has to be configured
-appropriately, and this greatly limits the applicability of the 401
-flow.</t>
+to a <spanx style="verb">401</spanx> or <spanx style="verb">407</spanx> status response when possible by creating a token
+locally using the GSS-API <xref target="GSSAPI"/>, typically using Kerberos
+<xref target="KERBEROS"/>.  However, the Bearer method effectively requires that the
+client application respond to the <spanx style="verb">401</spanx>/<spanx style="verb">407</spanx> authentication request
+rather than the HTTP user-agent, and it provides little metadata that
+either can use to figure out how to obtain a Bearer token.  Today an
+OAuth application just has to know how to obtain the Bearer token, and
+has to be configured appropriately, and this greatly limits the
+applicability of the <spanx style="verb">401</spanx>/<spanx style="verb">407</spanx> flows.</t>
 
-<t>Here we specify extension auth-params to the 401 WWW-Authenticate:
+<t>Note that we will mostly refer to <spanx style="verb">401</spanx> flows here, but everything that
+applies to <spanx style="verb">401</spanx> flows also applies to <spanx style="verb">407</spanx> flows.</t>
+
+<t>Here we specify extension auth-params to the <spanx style="verb">401</spanx> WWW-Authenticate:
 Bearer HTTP response so that either the client application or the
 user-agent can figure out how to obtain the requested token after
 applying local policy.</t>
@@ -101,6 +104,13 @@ that avoids the need for camping on the application's URI q-params.</t>
 
 <section anchor="motivation"><name>Motivation</name>
 
+<section anchor="automation-of-bearer"><name>Automation of <spanx style="verb">Bearer</spanx></name>
+
+<t>In general it would be better for user-agents to know how to execute
+HTTP auth methods, and generally they do, except for <spanx style="verb">Bearer</spanx>, where
+they often only know when the application has provided the user-agent
+with a token ahead of it being needed.</t>
+
 <t>Some user-agents, such as for example (at the time of this writing)
 <spanx style="verb">curl</spanx>, do not support redirect flows quite well enough.  This causes
 users to work around these limitations by, for example, scripting around
@@ -112,9 +122,46 @@ how to acquire a token.  This necessitates <bcp14>OPTIONAL</bcp14> local policy,
 only because some such user-agents do not enable redirect following by
 default, whereas browser-type user-agents chase redirects by default.</t>
 
+</section>
+<section anchor="making-oauth-oidc-and-saml-not-camp-on-uri-design"><name>Making OAuth, OIDC, and SAML not Camp on URI Design</name>
+
 <t>Besides automatic Bearer token fetching in tools such as <spanx style="verb">curl</spanx> there is
 also the desire to not impose on application URI design.</t>
 
+</section>
+<section anchor="reducing-load-on-token-issuers-by-facilitating-token-caching"><name>Reducing Load on Token Issuers by Facilitating Token Caching</name>
+
+<t>By making auth requests a first-class operation (by using <spanx style="verb">401</spanx> where
+possible instead of a redirect) and the user-agent responsible for
+executing auth request we make it possible for the user-agent to cache
+tokens during their remaining lifetime.  This allows for a significant
+reduction in issuer load in some cases.</t>
+
+<t>The token cache can be in-memory or stored in local storage (e.g., a
+local filesystem) for sharing among the user's non-browser applications,
+further reducing issuer load.</t>
+
+</section>
+<section anchor="enabling-the-use-of-bearer-for-proxy-auth"><name>Enabling the Use of <spanx style="verb">Bearer</spanx> for Proxy Auth</name>
+
+<t>Currently <spanx style="verb">Bearer</spanx> cannot be used for proxy auth (<spanx style="verb">407</spanx>) in browsers as
+browsers do not know how to fetch the required token.</t>
+
+<t>For many users this means being stuck with the New Technology LAN
+Manager (NTLM) mechanism via <spanx style="verb">Negotiate</spanx> <xref target="NEGOTIATE"/>, or Kerberos
+<xref target="KERBEROS"/> via <spanx style="verb">Negotiate</spanx>, or SCRAM <xref target="SCRAM"/>.  But NTLM is weak and
+dangerous, Kerberos is often seen as legacy that one should be able to
+avoid, and SCRAM requires passwords and thus is not a single-sign-on
+solution.</t>
+
+<t>Maintaining infrastructure for many auth methods is a burden on
+operators.  Operators would like to reduce that burden.  And many
+operators want to be able to use OAuth as the primary or only auth
+method.  But there is a long tail of work to do to make OAuth a
+replacement for Kerberos.  Proxy auth is part of that long tail, thus by
+eliminating that part of the long tail we make the tail shorter.</t>
+
+</section>
 </section>
 <section anchor="notational-conventions"><name>Notational Conventions</name>
 
@@ -493,11 +540,9 @@ certification authority credential to mint user certificates for use
 with PKINIT <xref target="PKINIT"/> to impersonate users to a Kerberos KDC.  Thus
 such a service would not need intimate access to the KDC's key database,
 and can be interoperate with any KDC implementation that supports
-PKINIT.</t>
-
-<t>Such an extended Negotiate <spanx style="verb">401</spanx> flow is so trivial that it can be
-implemented today without further specification, though adding an
-<spanx style="verb">issuer</spanx> auth-param would help.</t>
+PKINIT.  In all cases such a service would be as security-sensitive as a
+KDC, and would best be seen as part of the KDC, and for discovery
+purposes should probably be co-located with the KDC.</t>
 
 </section>
 <section anchor="iana-considerations"><name>IANA Considerations</name>
@@ -717,6 +762,19 @@ user-agents and/or clients still need to implement PKCE <xref target="PKCE"/>.</
   <seriesInfo name='DOI' value='10.17487/RFC4121'/>
 </reference>
 
+<reference anchor='SCRAM' target='https://www.rfc-editor.org/info/rfc7804'>
+  <front>
+    <title>Salted Challenge Response HTTP Authentication Mechanism</title>
+    <author fullname='A. Melnikov' initials='A.' surname='Melnikov'/>
+    <date month='March' year='2016'/>
+    <abstract>
+      <t>This specification describes a family of HTTP authentication mechanisms called the Salted Challenge Response Authentication Mechanism (SCRAM), which provides a more robust authentication mechanism than a plaintext password protected by Transport Layer Security (TLS) and avoids the deployment obstacles presented by earlier TLS-protected challenge response authentication mechanisms.</t>
+    </abstract>
+  </front>
+  <seriesInfo name='RFC' value='7804'/>
+  <seriesInfo name='DOI' value='10.17487/RFC7804'/>
+</reference>
+
 <reference anchor='PKCE' target='https://www.rfc-editor.org/info/rfc7636'>
   <front>
     <title>Proof Key for Code Exchange by OAuth Public Clients</title>
@@ -760,168 +818,186 @@ user-agents and/or clients still need to implement PKCE <xref target="PKCE"/>.</
   </back>
 
 <!-- ##markdown-source:
-H4sIALGtwWgAA71cbXPbRpL+Pr9iVq5KpC1SshwnuajWeyvLcqyzLfkkubxb
-qVQEEkMSKxDDAKBonsv7W+633C+7frp7gAFIycnW3eZDTOFlpqenX55+GQyH
-Q1Nnde6O7Kvr63f2uUtKV9rjZT2zb10986k9/Vi7osp8UZlkNCrd3ZFJ/bhI
-5vROWiaTerjK8jxL5tVwVteL4YiHGLrw2v48NWlS09OfXhxfn342Y/pj6sv1
-ka3q1JhsUR7ZulxW9ZPHj394/MTcuvXKl6lQNFCSBkyTK+qMXqdRB/YCFww9
-eTst/XIhjxt6NjmyH9zIJkVqz4ralYWr7XWZFNXCl7UxVU13fklyXxBJa1eZ
-ap6U9S+/Ln3tqiNbeLPIjuxPtR8PLP0vK1KadWArerl0k4p+ref6oy6zMd0a
-+/ki0R9zephuZUWeFe5nY+5csXRHxlol8vz0+sPF5Wu6UK8XRMAHoj8rpvZH
-3Kar8yTLj2zm6olwczX9y+qbfV9O6V5SjmdHFpero4ODPKvqal9uHhzTrezO
-VQfvlqM8Gx/EAxzQq6Vb+PbVaVbPlqN9IvegyMY+7N9Bb/+MSYjFviTyhzSG
-pVURg8737Qd9gS+KJJzTON3rRFZSZP/Fu3XEVxaeeJ/Lb2uHtKNVnRX859gv
-ixoi8b7Iapfaq5qERMZxwhIQ+pdxuV7UtHHj2pcg35jCl3Oa4o55/Pz0+PL0
-8shevjz57vtvH9OVi+P316+e6JWnP9AVSAn//cPh4WOSvmLSjkC3f7y6On53
-xg88+f7pN3Tl/PTHi+szkly++PTbbzHK69PL56eXF1dy7fDJY3n19eXzb8Ol
-Q7r07vWJvPb9d998x3+fnZ9dh4G+MwYCXa9B+9Xpm5dHdofu2IL+2zFmOBza
-ZERCRrJlzPUsqywp3hISZquFG2eTzFUk5jabL0p/R1xjFX76+NBOcr+ytDBV
-Ht7HVnfsauZKZ5cVbXMyhcDaXXp2nGcYOlkscn2w2rPjpMDbHiwaJ3m+thNX
-j2ckUL8uXYWtqv0tKbqdlH5uE3vlxsuSlmSvcZn+LO+ysTO7V9dXe/vWHtsJ
-DTJKxrf0Hmi/WLji7IU98QV21e5enL042aPR06zE37yQrKJtGufL1KX7yohm
-yVitGi08O8DaCiwtHViXZylxiJZuC0fPgiHvSu8n9rVbG/x14lNHBm48S4qp
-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
-GmUjlHDzPKmy8Q3HdwwO+nViLcf9xnhFpwF2MZ26jA2FHbF699Ug7TS7c00Y
-yYMZNRtaRiDQsEM2ezjJcXMH23RzzC0K2mcQ/Lg6YVHITdGiBX1wUh6OgKxw
-uKZYlNObYCnaXSgsR1Ka4SjjsqZiKAn/WFSY9jhC4kx4bMdNqKEkheAxIYeT
-ybX3mITpklqDBFY9gQKcMlWiyW1OZ7RYZZKVvNRIpwZIYgBYqe2njSEPTCsl
-fTfKFHmNaBlEbGhvBBY2kIdcOcU9QTjNmP4nQSP7QdonLj9ZBEG97Q7WA5nM
-rWixgeFgK+GxrL4HcXIdRhDlzcVtL0kHsNnHg7TW0s0zqVtsF2eUB4Wju8r5
-7aaFIS3tcKJ1/LZySkteJetq70EHSUTbi1sTCPxdBvtPvLnqo/7617+SKOc5
-7bErZ8miUj+P7EyaES5q+MFy3ucIR6qidizMKxccdY9FB7ruoMkq+rzUfSHj
-LNiZkZYDuI4BSW+q9dhRCJx0P/Sr9wTXjZRGXM7ohWEvdBm7IvLa9xPCqnb1
-iqYNmpLSFmWKYPyRoZKCbKkd9cwHLeUCWrnKJCIJRDftINsAHesoUBxznU1A
-lLXguAgyPGtvI+UUEiOhqK+OpbEcCQe/KJhvlGAfFK1vHj8hX4ZC2z8hXf8O
-sp7t73/FOvAsdtMPqcHccX9JSGlmhSDbwL2Qh5WIKdLYRjA1wVNthk5N8gju
-blOnUcousdXNUCy/FWqZMuiumJAV+Mlx2t5gu2wbjb1b2yecSvJN87fd60i8
-aRQrWFXUjWWKJBPNmqmABzCG4pgoBdI6jQA8onp0KO9Y7VvCC1oI/BpMLlJ6
-KPdts1fR1zY2nfoKeZ8zDX565o7nCamqdjM1VSVmtNjCr8bj7kYq1EK3KjL7
-e8FVV6gsoMcSmIYbEQClGq0i/UbczA6laa95TYrRuBNOP4mDg/XQbrjtiEbS
-VPe2F/EuZITMlXbDJb5k3GbMwHwyc0jLByNHhEk5pwp1/pUb2UUylV1Fq026
-HLt0S+ZMAntJgtpgrCzyoHQxd9rY9UETLPIYmgtEXVrL3AG4wHShFweBd8Is
-1+T2Lotkmk04/K0FRFakGZkUwXtGqZt/4XhTAkRFhl2auNYTjH9KxjZ1ivyk
-9SLOJwW3K+197NC3JbUbVCeeQGCNieN6bFkDE3qhszQ4qHov1TDJzKQvbRKg
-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
-nWpR1fwvUggypFFPAAA=
+H4sIANhOxGgAA71c63LbRpb+30/RK1cl0hQp2Y6TTFTj2ZFlOdbalrySXJ6p
+VCoCgSaJEQgwaFA01+V5ln2WfbI93zmngQZE2cnU7uRHTOHSl3P9zqUxHo9N
+kzeFO7Qvr67e2mcuqV1tj1bN3L5xzbzK7MmHxpU+r0pvksmkdreHJqvSMlnQ
+O1mdTJvxOi+KPFn48bxpluMJDzF24bX9RWaypKGnPz4/ujr5ZFL6Y1bVm0Pr
+m8yYfFkf2qZe+ebxw4c/PHxsbtxmXdWZrGikSxrxmlzZ5PQ6jTqy57hg6Mmb
+WV2tlvK4oWeTQ/veTWxSZva0bFxdusZe1Unpl1XdGOMbuvNLUlQlLWnjvPGL
+pG5++XVVNc4f2rIyy/zQ/tRU6cjS//Iyo1lH1tPLtZt6+rVZ6I+mzlO6lVaL
+ZaI/FvQw3crLIi/dz8bcunLlDo21usizk6v35xev6EKzWdIC3tP683Jmf8Rt
+urpI8uLQ5q6ZCjXXs7+sv9mv6hndS+p0fmhx2R8eHBS5b/y+3Dw4olv5rfMH
+b1eTIk8P4gEO6NXaLavu1VnezFeTfVruQZmnVeDfwYB/xiRE4qqm5Y9pDEu7
+IgKd7dv3+gJfFEk4o3H612lZSZn/F3PrkK8sK6J9Ib+tHRNHfZOX/GdarcoG
+IvGuzBuX2cuGhETGcUISLPQvab1ZNsS4tKlqLN+YsqoXNMUt0/jZydHFycWh
+vXhx/N333z6kK+dH765ePtYrT36gK5AS/vuHR48ekvSV024Euv3j5eXR21N+
+4PH3T76hK2cnP55fnZLk8sUn336LUV6dXDw7uTi/lGuPHj+UV19dPPs2XHpE
+ly6PL47e8IXv//jwCV14++pYxvn+u2++479Pz06vwsjfGQMJbzbYzOXJ6xeH
+dofu2JL+2zFmPB7bZEJSR8JmzNU895Y0cQWRs37p0nyaO09yb/PFsq5uiYys
+008ePmJlePLwezstqrWlHatWMYM7pbLruaudXXnifzKDJNtdejYtckyRLJeF
+Puj3bJqUeLsC7dKkKDZ26pp0TpL268p58LCpbsgC2GldLWxiL126qmlr9gqX
+6c/6Nk+d2b28utzbt/bITmmQSZLe0HvYw/nSlafP7XFVgt129/z0+fEejZ7l
+Nf7mjeSe+JcWq8xl+0qQduu06wPsWC0anh9hfyW2l42sK/KMqEXbt6Wj50GU
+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
+jae0OFcAAA==
 
 -->
 

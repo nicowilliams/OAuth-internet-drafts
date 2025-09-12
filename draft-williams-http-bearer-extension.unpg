@@ -3,9 +3,9 @@
 
 
 HTTP                                                         N. Williams
-Internet-Draft                                         10 September 2025
+Internet-Draft                                         12 September 2025
 Intended status: Standards Track                                        
-Expires: 14 March 2026
+Expires: 16 March 2026
 
 
                    HTTP Bearer Auth Method Extensions
@@ -13,14 +13,14 @@ Expires: 14 March 2026
 
 Abstract
 
-   This document specifies an improved HTTP 401 flow for Bearer
+   This document specifies an improved HTTP 401 and 407 flow for Bearer
    authentication where user-agents (or client applications) can
    automatically fetch requested tokens from a Security Token Service
    (STS).  A fallback to an OpenID Connect (OIDC) redirect flow is
    included.
 
-   This improved 401 Bearer flow, when used, elides the need for Proof
-   Key for Code Exchange (PKCE) and does not impose on application
+   This improved 401/407 Bearer flow, when used, elides the need for
+   Proof Key for Code Exchange (PKCE) and does not impose on application
    Universal Resource Identifier (URI) query parameter design.  As well
    this extension allows for user-agent caching of tokens.
 
@@ -53,7 +53,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 14 March 2026.
+   This Internet-Draft will expire on 16 March 2026.
 
 Copyright Notice
 
@@ -73,6 +73,11 @@ Table of Contents
 
    1.  Introduction
      1.1.  Motivation
+       1.1.1.  Automation of Bearer
+       1.1.2.  Making OAuth, OIDC, and SAML not Camp on URI Design
+       1.1.3.  Reducing Load on Token Issuers by Facilitating Token
+               Caching
+       1.1.4.  Enabling the Use of Bearer for Proxy Auth
      1.2.  Notational Conventions
    2.  Extended 401 WWW-Authenticate: Bearer Flow
      2.1.  Example flow
@@ -103,15 +108,18 @@ Table of Contents
    including Bearer [BEARER] that uses OAuth 2.0 [OAUTH2], which is the
    subject of this document.  Some HTTP authentication methods, like
    Negotiate [NEGOTIATE], allow the user-agent to automatically respond
-   to a 401 status response when possible by creating a token locally
-   using the GSS-API [GSSAPI], typically using Kerberos [KERBEROS].
-   However, the Bearer method requires that the client application
-   respond to the 401 authentication request rather than the HTTP user-
-   agent, and it provides little metadata that the client application
-   can use to figure out how to obtain a Bearer token.  Today an OAuth
-   application just has to know how to obtain the Bearer token, and has
-   to be configured appropriately, and this greatly limits the
-   applicability of the 401 flow.
+   to a 401 or 407 status response when possible by creating a token
+   locally using the GSS-API [GSSAPI], typically using Kerberos
+   [KERBEROS].  However, the Bearer method effectively requires that the
+   client application respond to the 401/407 authentication request
+   rather than the HTTP user-agent, and it provides little metadata that
+   either can use to figure out how to obtain a Bearer token.  Today an
+   OAuth application just has to know how to obtain the Bearer token,
+   and has to be configured appropriately, and this greatly limits the
+   applicability of the 401/407 flows.
+
+   Note that we will mostly refer to 401 flows here, but everything that
+   applies to 401 flows also applies to 407 flows.
 
    Here we specify extension auth-params to the 401 WWW-Authenticate:
    Bearer HTTP response so that either the client application or the
@@ -128,6 +136,13 @@ Table of Contents
 
 1.1.  Motivation
 
+1.1.1.  Automation of Bearer
+
+   In general it would be better for user-agents to know how to execute
+   HTTP auth methods, and generally they do, except for Bearer, where
+   they often only know when the application has provided the user-agent
+   with a token ahead of it being needed.
+
    Some user-agents, such as for example (at the time of this writing)
    curl, do not support redirect flows quite well enough.  This causes
    users to work around these limitations by, for example, scripting
@@ -140,8 +155,41 @@ Table of Contents
    following by default, whereas browser-type user-agents chase
    redirects by default.
 
+1.1.2.  Making OAuth, OIDC, and SAML not Camp on URI Design
+
    Besides automatic Bearer token fetching in tools such as curl there
    is also the desire to not impose on application URI design.
+
+1.1.3.  Reducing Load on Token Issuers by Facilitating Token Caching
+
+   By making auth requests a first-class operation (by using 401 where
+   possible instead of a redirect) and the user-agent responsible for
+   executing auth request we make it possible for the user-agent to
+   cache tokens during their remaining lifetime.  This allows for a
+   significant reduction in issuer load in some cases.
+
+   The token cache can be in-memory or stored in local storage (e.g., a
+   local filesystem) for sharing among the user's non-browser
+   applications, further reducing issuer load.
+
+1.1.4.  Enabling the Use of Bearer for Proxy Auth
+
+   Currently Bearer cannot be used for proxy auth (407) in browsers as
+   browsers do not know how to fetch the required token.
+
+   For many users this means being stuck with the New Technology LAN
+   Manager (NTLM) mechanism via Negotiate [NEGOTIATE], or Kerberos
+   [KERBEROS] via Negotiate, or SCRAM [SCRAM].  But NTLM is weak and
+   dangerous, Kerberos is often seen as legacy that one should be able
+   to avoid, and SCRAM requires passwords and thus is not a single-sign-
+   on solution.
+
+   Maintaining infrastructure for many auth methods is a burden on
+   operators.  Operators would like to reduce that burden.  And many
+   operators want to be able to use OAuth as the primary or only auth
+   method.  But there is a long tail of work to do to make OAuth a
+   replacement for Kerberos.  Proxy auth is part of that long tail, thus
+   by eliminating that part of the long tail we make the tail shorter.
 
 1.2.  Notational Conventions
 
@@ -505,11 +553,9 @@ Table of Contents
    with PKINIT [PKINIT] to impersonate users to a Kerberos KDC.  Thus
    such a service would not need intimate access to the KDC's key
    database, and can be interoperate with any KDC implementation that
-   supports PKINIT.
-
-   Such an extended Negotiate 401 flow is so trivial that it can be
-   implemented today without further specification, though adding an
-   issuer auth-param would help.
+   supports PKINIT.  In all cases such a service would be as security-
+   sensitive as a KDC, and would best be seen as part of the KDC, and
+   for discovery purposes should probably be co-located with the KDC.
 
 9.  IANA Considerations
 
@@ -651,6 +697,10 @@ Table of Contents
               Authentication in Kerberos (PKINIT)", RFC 4556,
               DOI 10.17487/RFC4556, June 2006,
               <https://www.rfc-editor.org/info/rfc4556>.
+
+   [SCRAM]    Melnikov, A., "Salted Challenge Response HTTP
+              Authentication Mechanism", RFC 7804, DOI 10.17487/RFC7804,
+              March 2016, <https://www.rfc-editor.org/info/rfc7804>.
 
 Appendix A.  Acknowledgements
 

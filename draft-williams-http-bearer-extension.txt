@@ -3,9 +3,9 @@
 
 
 HTTP                                                         N. Williams
-Internet-Draft                                         10 September 2025
+Internet-Draft                                         12 September 2025
 Intended status: Standards Track                                        
-Expires: 14 March 2026
+Expires: 16 March 2026
 
 
                    HTTP Bearer Auth Method Extensions
@@ -13,14 +13,14 @@ Expires: 14 March 2026
 
 Abstract
 
-   This document specifies an improved HTTP 401 flow for Bearer
+   This document specifies an improved HTTP 401 and 407 flow for Bearer
    authentication where user-agents (or client applications) can
    automatically fetch requested tokens from a Security Token Service
    (STS).  A fallback to an OpenID Connect (OIDC) redirect flow is
    included.
 
-   This improved 401 Bearer flow, when used, elides the need for Proof
-   Key for Code Exchange (PKCE) and does not impose on application
+   This improved 401/407 Bearer flow, when used, elides the need for
+   Proof Key for Code Exchange (PKCE) and does not impose on application
    Universal Resource Identifier (URI) query parameter design.  As well
    this extension allows for user-agent caching of tokens.
 
@@ -53,7 +53,7 @@ Status of This Memo
 
 
 
-Williams                  Expires 14 March 2026                 [Page 1]
+Williams                  Expires 16 March 2026                 [Page 1]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -63,7 +63,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 14 March 2026.
+   This Internet-Draft will expire on 16 March 2026.
 
 Copyright Notice
 
@@ -83,36 +83,43 @@ Table of Contents
 
    1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
      1.1.  Motivation  . . . . . . . . . . . . . . . . . . . . . . .   3
-     1.2.  Notational Conventions  . . . . . . . . . . . . . . . . .   4
-   2.  Extended 401 WWW-Authenticate: Bearer Flow  . . . . . . . . .   4
-     2.1.  Example flow  . . . . . . . . . . . . . . . . . . . . . .   5
-     2.2.  Server Response Type Selection  . . . . . . . . . . . . .   7
-     2.3.  User-Agent Use  . . . . . . . . . . . . . . . . . . . . .   8
-     2.4.  Client Application Use  . . . . . . . . . . . . . . . . .   8
-     2.5.  Mapping realm to issuer . . . . . . . . . . . . . . . . .   8
-     2.6.  Token Caching . . . . . . . . . . . . . . . . . . . . . .   9
-   3.  Extended Redirect Flow  . . . . . . . . . . . . . . . . . . .   9
-   4.  Negotiation of 401 vs Redirect Flows  . . . . . . . . . . . .  10
-   5.  Local Policy  . . . . . . . . . . . . . . . . . . . . . . . .  10
-   6.  New fields  . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   7.  New auth-params . . . . . . . . . . . . . . . . . . . . . . .  11
+       1.1.1.  Automation of Bearer  . . . . . . . . . . . . . . . .   3
+       1.1.2.  Making OAuth, OIDC, and SAML not Camp on URI
+               Design  . . . . . . . . . . . . . . . . . . . . . . .   4
+       1.1.3.  Reducing Load on Token Issuers by Facilitating Token
+               Caching . . . . . . . . . . . . . . . . . . . . . . .   4
+       1.1.4.  Enabling the Use of Bearer for Proxy Auth . . . . . .   4
+     1.2.  Notational Conventions  . . . . . . . . . . . . . . . . .   5
+   2.  Extended 401 WWW-Authenticate: Bearer Flow  . . . . . . . . .   5
+     2.1.  Example flow  . . . . . . . . . . . . . . . . . . . . . .   6
+     2.2.  Server Response Type Selection  . . . . . . . . . . . . .   8
+     2.3.  User-Agent Use  . . . . . . . . . . . . . . . . . . . . .   9
+     2.4.  Client Application Use  . . . . . . . . . . . . . . . . .   9
+     2.5.  Mapping realm to issuer . . . . . . . . . . . . . . . . .   9
+     2.6.  Token Caching . . . . . . . . . . . . . . . . . . . . . .  10
+   3.  Extended Redirect Flow  . . . . . . . . . . . . . . . . . . .  10
+   4.  Negotiation of 401 vs Redirect Flows  . . . . . . . . . . . .  11
+   5.  Local Policy  . . . . . . . . . . . . . . . . . . . . . . . .  11
+   6.  New fields  . . . . . . . . . . . . . . . . . . . . . . . . .  11
+   7.  New auth-params . . . . . . . . . . . . . . . . . . . . . . .  12
    8.  Wider Applicability: Negotiate Auth w/o GSS or Kerberos
-           Implementations!  . . . . . . . . . . . . . . . . . . . .  11
-   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  12
-     9.1.  HTTP Field Registrations  . . . . . . . . . . . . . . . .  12
-   10. Security Considerations . . . . . . . . . . . . . . . . . . .  13
-   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  13
-     11.1.  Normative References . . . . . . . . . . . . . . . . . .  13
-     11.2.  Informative References . . . . . . . . . . . . . . . . .  14
-   Appendix A.  Acknowledgements . . . . . . . . . . . . . . . . . .  14
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  14
+           Implementations!  . . . . . . . . . . . . . . . . . . . .  12
+   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  13
+     9.1.  HTTP Field Registrations  . . . . . . . . . . . . . . . .  13
 
 
 
-Williams                  Expires 14 March 2026                 [Page 2]
+Williams                  Expires 16 March 2026                 [Page 2]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
+
+   10. Security Considerations . . . . . . . . . . . . . . . . . . .  14
+   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  14
+     11.1.  Normative References . . . . . . . . . . . . . . . . . .  14
+     11.2.  Informative References . . . . . . . . . . . . . . . . .  15
+   Appendix A.  Acknowledgements . . . . . . . . . . . . . . . . . .  16
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  16
 
 1.  Introduction
 
@@ -120,15 +127,18 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
    including Bearer [BEARER] that uses OAuth 2.0 [OAUTH2], which is the
    subject of this document.  Some HTTP authentication methods, like
    Negotiate [NEGOTIATE], allow the user-agent to automatically respond
-   to a 401 status response when possible by creating a token locally
-   using the GSS-API [GSSAPI], typically using Kerberos [KERBEROS].
-   However, the Bearer method requires that the client application
-   respond to the 401 authentication request rather than the HTTP user-
-   agent, and it provides little metadata that the client application
-   can use to figure out how to obtain a Bearer token.  Today an OAuth
-   application just has to know how to obtain the Bearer token, and has
-   to be configured appropriately, and this greatly limits the
-   applicability of the 401 flow.
+   to a 401 or 407 status response when possible by creating a token
+   locally using the GSS-API [GSSAPI], typically using Kerberos
+   [KERBEROS].  However, the Bearer method effectively requires that the
+   client application respond to the 401/407 authentication request
+   rather than the HTTP user-agent, and it provides little metadata that
+   either can use to figure out how to obtain a Bearer token.  Today an
+   OAuth application just has to know how to obtain the Bearer token,
+   and has to be configured appropriately, and this greatly limits the
+   applicability of the 401/407 flows.
+
+   Note that we will mostly refer to 401 flows here, but everything that
+   applies to 401 flows also applies to 407 flows.
 
    Here we specify extension auth-params to the 401 WWW-Authenticate:
    Bearer HTTP response so that either the client application or the
@@ -145,6 +155,21 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 1.1.  Motivation
 
+1.1.1.  Automation of Bearer
+
+   In general it would be better for user-agents to know how to execute
+   HTTP auth methods, and generally they do, except for Bearer, where
+   they often only know when the application has provided the user-agent
+   with a token ahead of it being needed.
+
+
+
+
+Williams                  Expires 16 March 2026                 [Page 3]
+
+Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
+
+
    Some user-agents, such as for example (at the time of this writing)
    curl, do not support redirect flows quite well enough.  This causes
    users to work around these limitations by, for example, scripting
@@ -157,15 +182,46 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
    following by default, whereas browser-type user-agents chase
    redirects by default.
 
+1.1.2.  Making OAuth, OIDC, and SAML not Camp on URI Design
+
    Besides automatic Bearer token fetching in tools such as curl there
    is also the desire to not impose on application URI design.
 
+1.1.3.  Reducing Load on Token Issuers by Facilitating Token Caching
+
+   By making auth requests a first-class operation (by using 401 where
+   possible instead of a redirect) and the user-agent responsible for
+   executing auth request we make it possible for the user-agent to
+   cache tokens during their remaining lifetime.  This allows for a
+   significant reduction in issuer load in some cases.
+
+   The token cache can be in-memory or stored in local storage (e.g., a
+   local filesystem) for sharing among the user's non-browser
+   applications, further reducing issuer load.
+
+1.1.4.  Enabling the Use of Bearer for Proxy Auth
+
+   Currently Bearer cannot be used for proxy auth (407) in browsers as
+   browsers do not know how to fetch the required token.
+
+   For many users this means being stuck with the New Technology LAN
+   Manager (NTLM) mechanism via Negotiate [NEGOTIATE], or Kerberos
+   [KERBEROS] via Negotiate, or SCRAM [SCRAM].  But NTLM is weak and
+   dangerous, Kerberos is often seen as legacy that one should be able
+   to avoid, and SCRAM requires passwords and thus is not a single-sign-
+   on solution.
+
+   Maintaining infrastructure for many auth methods is a burden on
+   operators.  Operators would like to reduce that burden.  And many
+   operators want to be able to use OAuth as the primary or only auth
+   method.  But there is a long tail of work to do to make OAuth a
+   replacement for Kerberos.  Proxy auth is part of that long tail, thus
+   by eliminating that part of the long tail we make the tail shorter.
 
 
 
 
-
-Williams                  Expires 14 March 2026                 [Page 3]
+Williams                  Expires 16 March 2026                 [Page 4]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -221,7 +277,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                 [Page 4]
+Williams                  Expires 16 March 2026                 [Page 5]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -277,7 +333,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                 [Page 5]
+Williams                  Expires 16 March 2026                 [Page 6]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -333,7 +389,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                 [Page 6]
+Williams                  Expires 16 March 2026                 [Page 7]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -389,7 +445,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                 [Page 7]
+Williams                  Expires 16 March 2026                 [Page 8]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -445,7 +501,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                 [Page 8]
+Williams                  Expires 16 March 2026                 [Page 9]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -501,7 +557,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                 [Page 9]
+Williams                  Expires 16 March 2026                [Page 10]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -557,7 +613,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                [Page 10]
+Williams                  Expires 16 March 2026                [Page 11]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -601,11 +657,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
    with PKINIT [PKINIT] to impersonate users to a Kerberos KDC.  Thus
    such a service would not need intimate access to the KDC's key
    database, and can be interoperate with any KDC implementation that
-   supports PKINIT.
-
-   Such an extended Negotiate 401 flow is so trivial that it can be
-   implemented today without further specification, though adding an
-   issuer auth-param would help.
+   supports PKINIT.  In all cases such a service would be as security-
+   sensitive as a KDC, and would best be seen as part of the KDC, and
+   for discovery purposes should probably be co-located with the KDC.
 
 
 
@@ -613,7 +667,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                [Page 11]
+
+
+Williams                  Expires 16 March 2026                [Page 12]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -669,7 +725,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                [Page 12]
+Williams                  Expires 16 March 2026                [Page 13]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -725,7 +781,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-Williams                  Expires 14 March 2026                [Page 13]
+Williams                  Expires 16 March 2026                [Page 14]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
@@ -773,18 +829,22 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
               DOI 10.17487/RFC4556, June 2006,
               <https://www.rfc-editor.org/info/rfc4556>.
 
-Appendix A.  Acknowledgements
-
-Author's Address
-
-
+   [SCRAM]    Melnikov, A., "Salted Challenge Response HTTP
+              Authentication Mechanism", RFC 7804, DOI 10.17487/RFC7804,
+              March 2016, <https://www.rfc-editor.org/info/rfc7804>.
 
 
 
-Williams                  Expires 14 March 2026                [Page 14]
+
+
+Williams                  Expires 16 March 2026                [Page 15]
 
 Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
+
+Appendix A.  Acknowledgements
+
+Author's Address
 
    Nico Williams
    Austin
@@ -833,8 +893,4 @@ Internet-Draft     HTTP Bearer Auth Method Extensions     September 2025
 
 
 
-
-
-
-
-Williams                  Expires 14 March 2026                [Page 15]
+Williams                  Expires 16 March 2026                [Page 16]
