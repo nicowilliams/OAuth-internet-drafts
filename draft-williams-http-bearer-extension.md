@@ -42,6 +42,7 @@ informative:
   NEGOTIATE: RFC4559
   KERBEROS: RFC4120
   GSSKRB5: RFC4121
+  SCRAM: RFC7804
   PKCE: RFC7636
   PKINIT: RFC4556
 
@@ -50,16 +51,16 @@ entity:
 
 --- abstract
 
-This document specifies an improved HTTP 401 flow for Bearer
+This document specifies an improved HTTP 401 and 407 flow for Bearer
 authentication where user-agents (or client applications) can
 automatically fetch requested tokens from a Security Token Service
 (STS).  A fallback to an OpenID Connect (OIDC) redirect flow is
 included.
 
-This improved 401 Bearer flow, when used, elides the need for Proof Key
-for Code Exchange (PKCE) and does not impose on application Universal
-Resource Identifier (URI) query parameter design.  As well this
-extension allows for user-agent caching of tokens.
+This improved 401/407 Bearer flow, when used, elides the need for Proof
+Key for Code Exchange (PKCE) and does not impose on application
+Universal Resource Identifier (URI) query parameter design.  As well
+this extension allows for user-agent caching of tokens.
 
 --- middle
 
@@ -70,17 +71,20 @@ HTTP {{HTTP}} has a number of authentication methods available,
 including Bearer {{BEARER}} that uses OAuth 2.0 {{OAUTH2}}, which is the
 subject of this document.  Some HTTP authentication methods, like
 Negotiate {{NEGOTIATE}}, allow the user-agent to automatically respond
-to a 401 status response when possible by creating a token locally using
-the GSS-API {{GSSAPI}}, typically using Kerberos {{KERBEROS}}.  However,
-the Bearer method requires that the client application respond to the
-401 authentication request rather than the HTTP user-agent, and it
-provides little metadata that the client application can use to figure
-out how to obtain a Bearer token.  Today an OAuth application just has
-to know how to obtain the Bearer token, and has to be configured
-appropriately, and this greatly limits the applicability of the 401
-flow.
+to a `401` or `407` status response when possible by creating a token
+locally using the GSS-API {{GSSAPI}}, typically using Kerberos
+{{KERBEROS}}.  However, the Bearer method effectively requires that the
+client application respond to the `401`/`407` authentication request
+rather than the HTTP user-agent, and it provides little metadata that
+either can use to figure out how to obtain a Bearer token.  Today an
+OAuth application just has to know how to obtain the Bearer token, and
+has to be configured appropriately, and this greatly limits the
+applicability of the `401`/`407` flows.
 
-Here we specify extension auth-params to the 401 WWW-Authenticate:
+Note that we will mostly refer to `401` flows here, but everything that
+applies to `401` flows also applies to `407` flows.
+
+Here we specify extension auth-params to the `401` WWW-Authenticate:
 Bearer HTTP response so that either the client application or the
 user-agent can figure out how to obtain the requested token after
 applying local policy.
@@ -95,6 +99,13 @@ that avoids the need for camping on the application's URI q-params.
 
 ## Motivation
 
+### Automation of `Bearer`
+
+In general it would be better for user-agents to know how to execute
+HTTP auth methods, and generally they do, except for `Bearer`, where
+they often only know when the application has provided the user-agent
+with a token ahead of it being needed.
+
 Some user-agents, such as for example (at the time of this writing)
 `curl`, do not support redirect flows quite well enough.  This causes
 users to work around these limitations by, for example, scripting around
@@ -106,8 +117,41 @@ how to acquire a token.  This necessitates OPTIONAL local policy, but
 only because some such user-agents do not enable redirect following by
 default, whereas browser-type user-agents chase redirects by default.
 
+### Making OAuth, OIDC, and SAML not Camp on URI Design
+
 Besides automatic Bearer token fetching in tools such as `curl` there is
 also the desire to not impose on application URI design.
+
+### Reducing Load on Token Issuers by Facilitating Token Caching
+
+By making auth requests a first-class operation (by using `401` where
+possible instead of a redirect) and the user-agent responsible for
+executing auth request we make it possible for the user-agent to cache
+tokens during their remaining lifetime.  This allows for a significant
+reduction in issuer load in some cases.
+
+The token cache can be in-memory or stored in local storage (e.g., a
+local filesystem) for sharing among the user's non-browser applications,
+further reducing issuer load.
+
+### Enabling the Use of `Bearer` for Proxy Auth
+
+Currently `Bearer` cannot be used for proxy auth (`407`) in browsers as
+browsers do not know how to fetch the required token.
+
+For many users this means being stuck with the New Technology LAN
+Manager (NTLM) mechanism via `Negotiate` {{NEGOTIATE}}, or Kerberos
+{{KERBEROS}} via `Negotiate`, or SCRAM {{SCRAM}}.  But NTLM is weak and
+dangerous, Kerberos is often seen as legacy that one should be able to
+avoid, and SCRAM requires passwords and thus is not a single-sign-on
+solution.
+
+Maintaining infrastructure for many auth methods is a burden on
+operators.  Operators would like to reduce that burden.  And many
+operators want to be able to use OAuth as the primary or only auth
+method.  But there is a long tail of work to do to make OAuth a
+replacement for Kerberos.  Proxy auth is part of that long tail, thus by
+eliminating that part of the long tail we make the tail shorter.
 
 ## Notational Conventions
 
@@ -453,11 +497,9 @@ certification authority credential to mint user certificates for use
 with PKINIT {{PKINIT}} to impersonate users to a Kerberos KDC.  Thus
 such a service would not need intimate access to the KDC's key database,
 and can be interoperate with any KDC implementation that supports
-PKINIT.
-
-Such an extended Negotiate `401` flow is so trivial that it can be
-implemented today without further specification, though adding an
-`issuer` auth-param would help.
+PKINIT.  In all cases such a service would be as security-sensitive as a
+KDC, and would best be seen as part of the KDC, and for discovery
+purposes should probably be co-located with the KDC.
 
 # IANA Considerations
 
