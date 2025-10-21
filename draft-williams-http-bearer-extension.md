@@ -512,6 +512,23 @@ Kerberos if the user-agent can help the server include the correct
 `issuer` auth-param value then the flow can work in spite of the lack of
 local configuration.
 
+# Single Sign-On
+
+This section is INFORMATIVE.
+
+When engaging in an OIDC or SAML redirect flow, or an extended
+`401`/`407` flow as in this document, ultimately the user-agent, the
+client, and/or the user will have to authenticate the user to an issuer.
+How that is done initially (e.g., with passwords, smartcards and PINs,
+etc.) is out of scope here, but for Single Sign-On (SSO) one will want
+to distinguish between "initial authentication" and non-initial
+authentication (i.e., _not_ passwords, smartcards, PINs, etc.), much
+like Kerberos {{KERBEROS}} does.  A user-agent could use cookies, or a
+"token-granting token" (similar to a Kerbero ticket-granting ticket,
+both sharing the same acronym of 'TGT') to repeatedly authenticate to an
+issuer for a limited time after which the user has to once again engage
+in "initial authentication".
+
 # IANA Considerations
 
 As there is no registry of HTTP auth method auth-params, we do not
