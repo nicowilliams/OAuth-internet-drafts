@@ -3,9 +3,9 @@
 
 
 HTTP                                                         N. Williams
-Internet-Draft                                         12 September 2025
+Internet-Draft                                           21 October 2025
 Intended status: Standards Track                                        
-Expires: 16 March 2026
+Expires: 24 April 2026
 
 
                    HTTP Bearer Auth Method Extensions
@@ -53,7 +53,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 16 March 2026.
+   This Internet-Draft will expire on 24 April 2026.
 
 Copyright Notice
 
@@ -93,12 +93,13 @@ Table of Contents
    7.  New auth-params
    8.  Wider Applicability: Negotiate Auth w/o GSS or Kerberos
            Implementations!
-   9.  IANA Considerations
-     9.1.  HTTP Field Registrations
-   10. Security Considerations
-   11. References
-     11.1.  Normative References
-     11.2.  Informative References
+   9.  Single Sign-On
+   10. IANA Considerations
+     10.1.  HTTP Field Registrations
+   11. Security Considerations
+   12. References
+     12.1.  Normative References
+     12.2.  Informative References
    Appendix A.  Acknowledgements
    Author's Address
 
@@ -557,7 +558,35 @@ Table of Contents
    sensitive as a KDC, and would best be seen as part of the KDC, and
    for discovery purposes should probably be co-located with the KDC.
 
-9.  IANA Considerations
+   As in the case of Bearer an issuer URI auth-param for Negotiate might
+   be useful, though perhaps the user will have to have selected an
+   issuer from a server-provided list of choices.  In the case of
+   Kerberos, for example, the choice of token issuer will be dependent
+   on the user's credentials' issuer, thus local configuration at the
+   user-agent will be the best source of an issuer value for a Negotiate
+   401 flow that resembles the extended Bearer 401 flow.  But even in
+   the case of Kerberos if the user-agent can help the server include
+   the correct issuer auth-param value then the flow can work in spite
+   of the lack of local configuration.
+
+9.  Single Sign-On
+
+   This section is INFORMATIVE.
+
+   When engaging in an OIDC or SAML redirect flow, or an extended
+   401/407 flow as in this document, ultimately the user-agent, the
+   client, and/or the user will have to authenticate the user to an
+   issuer.  How that is done initially (e.g., with passwords, smartcards
+   and PINs, etc.) is out of scope here, but for Single Sign-On (SSO)
+   one will want to distinguish between "initial authentication" and
+   non-initial authentication (i.e., _not_ passwords, smartcards, PINs,
+   etc.), much like Kerberos [KERBEROS] does.  A user-agent could use
+   cookies, or a "token-granting token" (similar to a Kerbero ticket-
+   granting ticket, both sharing the same acronym of 'TGT') to
+   repeatedly authenticate to an issuer for a limited time after which
+   the user has to once again engage in "initial authentication".
+
+10.  IANA Considerations
 
    As there is no registry of HTTP auth method auth-params, we do not
    register any of the new auth-params created here.  However, it might
@@ -566,7 +595,7 @@ Table of Contents
 
    This document registers several new HTTP fields listed below.
 
-9.1.  HTTP Field Registrations
+10.1.  HTTP Field Registrations
 
    *  Field Name: Token-Request-Pref
 
@@ -608,7 +637,7 @@ Table of Contents
 
       Reference: this document
 
-10.  Security Considerations
+11.  Security Considerations
 
    Existing user-agents that support redirect flows usually trust all
    redirects.  As a result we make local policy OPTIONAL for use in the
@@ -637,9 +666,9 @@ Table of Contents
    401 flow then a fallback to a redirect flow may happen, thus user-
    agents and/or clients still need to implement PKCE [PKCE].
 
-11.  References
+12.  References
 
-11.1.  Normative References
+12.1.  Normative References
 
    [BEARER]   Jones, M. and D. Hardt, "The OAuth 2.0 Authorization
               Framework: Bearer Token Usage", RFC 6750,
@@ -664,7 +693,7 @@ Table of Contents
               2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
               May 2017, <https://www.rfc-editor.org/info/rfc8174>.
 
-11.2.  Informative References
+12.2.  Informative References
 
    [GSSAPI]   Linn, J., "Generic Security Service Application Program
               Interface Version 2, Update 1", RFC 2743,
