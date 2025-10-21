@@ -501,6 +501,17 @@ PKINIT.  In all cases such a service would be as security-sensitive as a
 KDC, and would best be seen as part of the KDC, and for discovery
 purposes should probably be co-located with the KDC.
 
+As in the case of `Bearer` an `issuer` URI auth-param for `Negotiate`
+might be useful, though perhaps the user will have to have selected an
+issuer from a server-provided list of choices.  In the case of Kerberos,
+for example, the choice of token issuer will be dependent on the user's
+credentials' issuer, thus local configuration at the user-agent will be
+the best source of an `issuer` value for a `Negotiate` `401` flow that
+resembles the extended `Bearer` `401` flow.  But even in the case of
+Kerberos if the user-agent can help the server include the correct
+`issuer` auth-param value then the flow can work in spite of the lack of
+local configuration.
+
 # IANA Considerations
 
 As there is no registry of HTTP auth method auth-params, we do not
