@@ -9,7 +9,7 @@ Expires: 6 June 2026
 
 
                    HTTP Bearer Auth Method Extensions
-                draft-williams-http-bearer-extension.md
+                draft-williams-http-bearer-extension-00
 
 Abstract
 
@@ -29,7 +29,8 @@ About This Document
    This note is to be removed before publishing as an RFC.
 
    Status information for this document may be found at
-   https://datatracker.ietf.org/doc/draft-williams-http-bearer/.
+   https://datatracker.ietf.org/doc/draft-williams-http-bearer-
+   extension/.
 
    Discussion of this document takes place on the NETWORK Working Group
    mailing list (mailto:ietf-http-wg@w3.org), which is archived at
