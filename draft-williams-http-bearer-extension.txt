@@ -3,9 +3,9 @@
 
 
 HTTP                                                         N. Williams
-Internet-Draft                                           21 October 2025
+Internet-Draft                                           3 December 2025
 Intended status: Standards Track                                        
-Expires: 24 April 2026
+Expires: 6 June 2026
 
 
                    HTTP Bearer Auth Method Extensions
@@ -53,9 +53,9 @@ Status of This Memo
 
 
 
-Williams                  Expires 24 April 2026                 [Page 1]
+Williams                   Expires 6 June 2026                  [Page 1]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    Internet-Drafts are draft documents valid for a maximum of six months
@@ -63,7 +63,7 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 April 2026.
+   This Internet-Draft will expire on 6 June 2026.
 
 Copyright Notice
 
@@ -109,9 +109,9 @@ Table of Contents
 
 
 
-Williams                  Expires 24 April 2026                 [Page 2]
+Williams                   Expires 6 June 2026                  [Page 2]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
      10.1.  HTTP Field Registrations . . . . . . . . . . . . . . . .  13
@@ -165,9 +165,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 3]
+Williams                   Expires 6 June 2026                  [Page 3]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    Some user-agents, such as for example (at the time of this writing)
@@ -221,9 +221,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 4]
+Williams                   Expires 6 June 2026                  [Page 4]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
 1.2.  Notational Conventions
@@ -277,9 +277,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 5]
+Williams                   Expires 6 June 2026                  [Page 5]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    The server_token auth-param allows the server to pass a cryptographic
@@ -333,9 +333,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 6]
+Williams                   Expires 6 June 2026                  [Page 6]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    Here the user-agent or client MAY use a new field, Token-Request-
@@ -389,9 +389,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 7]
+Williams                   Expires 6 June 2026                  [Page 7]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    Thus after any authentication exchanges, a successful response from
@@ -445,9 +445,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 8]
+Williams                   Expires 6 June 2026                  [Page 8]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    When the client includes a Token-Request-Pref field in its request,
@@ -501,9 +501,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                 [Page 9]
+Williams                   Expires 6 June 2026                  [Page 9]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
 2.6.  Token Caching
@@ -557,9 +557,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                [Page 10]
+Williams                   Expires 6 June 2026                 [Page 10]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
 4.  Negotiation of 401 vs Redirect Flows
@@ -613,9 +613,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                [Page 11]
+Williams                   Expires 6 June 2026                 [Page 11]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    *  Token-Request-Auth-Params is a structured field of kind List with
@@ -669,9 +669,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                [Page 12]
+Williams                   Expires 6 June 2026                 [Page 12]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    user-agent will be the best source of an issuer value for a Negotiate
@@ -725,9 +725,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                [Page 13]
+Williams                   Expires 6 June 2026                 [Page 13]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
       Reference: this document
@@ -781,9 +781,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                [Page 14]
+Williams                   Expires 6 June 2026                 [Page 14]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    Thus this extended Bearer 401 flow is strictly an improvement in
@@ -837,9 +837,9 @@ Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
 
 
 
-Williams                  Expires 24 April 2026                [Page 15]
+Williams                   Expires 6 June 2026                 [Page 15]
 
-Internet-Draft     HTTP Bearer Auth Method Extensions       October 2025
+Internet-Draft     HTTP Bearer Auth Method Extensions      December 2025
 
 
    [KERBEROS] Neuman, C., Yu, T., Hartman, S., and K. Raeburn, "The
@@ -893,4 +893,4 @@ Author's Address
 
 
 
-Williams                  Expires 24 April 2026                [Page 16]
+Williams                   Expires 6 June 2026                 [Page 16]
