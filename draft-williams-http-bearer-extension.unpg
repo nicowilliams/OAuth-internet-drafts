@@ -3,13 +3,13 @@
 
 
 HTTP                                                         N. Williams
-Internet-Draft                                           3 December 2025
+Internet-Draft                                               6 July 2026
 Intended status: Standards Track                                        
-Expires: 6 June 2026
+Expires: 7 January 2027
 
 
                    HTTP Bearer Auth Method Extensions
-                draft-williams-http-bearer-extension-00
+                draft-williams-http-bearer-extension-01
 
 Abstract
 
@@ -54,11 +54,11 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 6 June 2026.
+   This Internet-Draft will expire on 7 January 2027.
 
 Copyright Notice
 
-   Copyright (c) 2025 IETF Trust and the persons identified as the
+   Copyright (c) 2026 IETF Trust and the persons identified as the
    document authors.  All rights reserved.
 
    This document is subject to BCP 78 and the IETF Trust's Legal
