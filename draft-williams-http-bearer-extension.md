@@ -1,7 +1,7 @@
 ---
 title: HTTP Bearer Auth Method Extensions
 abbrev:
-docname: draft-williams-http-bearer-extension-00
+docname: draft-williams-http-bearer-extension-01
 date: {DATE}
 category: std
 
